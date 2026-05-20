@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
-use Illuminate\Http\Request;
-
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BlogController extends Controller
 {
     use AuthorizesRequests;
+
     /**
      * Display a listing of the resource.
      */
@@ -36,7 +37,13 @@ class BlogController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:20480',
         ]);
+
+        if ($request->hasFile('image')) {
+
+            $validated['image'] = $request->file('image')->store('blogs', 'public');
+        }
 
         auth()->user()->blogs()->create($validated);
 
@@ -46,9 +53,11 @@ class BlogController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Blog $blog)
     {
-        //
+        return view('blogs.show', [
+            'blog' => $blog,
+        ]);
     }
 
     /**
@@ -74,7 +83,28 @@ class BlogController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
         ]);
+
+        // dd($request->file('image'));
+
+        // If new image uploaded
+        if ($request->hasFile('image')) {
+
+            // Delete old image if exists
+            if ($blog->image) {
+
+                Storage::disk('public')->delete($blog->image);
+
+            }
+
+            // Store new image
+            $validated['image'] = $request->file('image')
+                ->store('blogs', 'public');
+        } else {
+            // remove image field so old image stays untouched
+            unset($validated['image']);
+        }
 
         $blog->update($validated);
 

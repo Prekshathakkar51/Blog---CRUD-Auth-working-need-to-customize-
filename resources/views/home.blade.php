@@ -5,11 +5,11 @@
 
     <div class="max-w-2xl mx-auto">
 
-        <h1 class="text-3xl font-bold mt-8">Latest Blogs</h1>
+        <h1 class="text-3xl font-bold mt-8">Create Your Blogs</h1>
 
         <div class="card bg-base-100 shadow mt-8">
             <div class="card-body">
-                <form method="POST" action="/blogs">
+                <form method="POST" action="/blogs" enctype="multipart/form-data">
                     @csrf
                     <div class="form-control w-full mb-8">
                         <input type="text" name="title" placeholder="Enter Blog's title"
@@ -35,6 +35,18 @@
                         @enderror
                     </div>
 
+                    <div class="form-control w-full mt-6">
+                        <input type="file" name="image"
+                            class="file-input file-input-bordered w-full @error('image') file-input-error @enderror">
+
+                        @error('image')
+                            <div class="label">
+                                <span class="label-text-alt text-error">{{ $message }}</span>
+                            </div>
+                        @enderror
+                    </div>
+
+
                     <div class="mt-4 flex items-center justify-end">
                         <button type="submit" class="btn btn-primary btn-sm">
                             Post Your Blog
@@ -44,7 +56,7 @@
             </div>
         </div>
 
-
+        <h1 class="text-3xl font-bold mt-8">Latest Blogs</h1>
 
         <div class="space-y-4 mt-8">
             @forelse ($blogs as $blog)
